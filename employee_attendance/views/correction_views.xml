@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="attendance_correction_view_list" model="ir.ui.view">
+        <field name="name">attendance.correction.list</field>
+        <field name="model">attendance.correction</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'"
+                decoration-warning="state == 'submitted'"
+                decoration-success="state == 'approved'"
+                decoration-danger="state == 'rejected'">
+                <field name="name" />
+                <field name="employee_id" />
+                <field name="department_id" optional="show" />
+                <field name="correction_type" />
+                <field name="requested_check_in" />
+                <field name="requested_check_out" />
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-warning="state == 'submitted'"
+                    decoration-success="state == 'approved'"
+                    decoration-danger="state == 'rejected'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="attendance_correction_view_form" model="ir.ui.view">
+        <field name="name">attendance.correction.form</field>
+        <field name="model">attendance.correction</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Correction">
+                <header>
+                    <button name="action_submit" string="Submit Request" type="object"
+                        class="btn-primary" invisible="state != 'draft'" />
+                    <button name="action_approve" string="Approve" type="object"
+                        class="btn-success" invisible="state != 'submitted'"
+                        groups="employee_attendance.group_attendance_dept_manager" />
+                    <button name="action_reject" string="Reject" type="object"
+                        class="btn-danger" invisible="state != 'submitted'"
+                        groups="employee_attendance.group_attendance_dept_manager" />
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                        invisible="state in ('draft', 'approved')"
+                        groups="employee_attendance.group_attendance_manager" />
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,submitted,approved,rejected" />
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success"
+                        invisible="state != 'approved'" />
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger"
+                        invisible="state != 'rejected'" />
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Request Info">
+                            <field name="employee_id" readonly="state != 'draft'" />
+                            <field name="department_id" />
+                            <field name="correction_type" readonly="state != 'draft'" />
+                            <field name="attendance_id" readonly="state != 'draft'" />
+                        </group>
+                        <group string="Requested Times">
+                            <field name="requested_check_in" readonly="state != 'draft'" />
+                            <field name="requested_check_out" readonly="state != 'draft'" />
+                            <field name="reviewed_by" invisible="not reviewed_by" />
+                            <field name="reviewed_at" invisible="not reviewed_at" />
+                        </group>
+                    </group>
+                    <group string="Reason &amp; Review">
+                        <field name="reason" readonly="state != 'draft'"
+                            placeholder="Explain why this attendance needs correction..." />
+                        <field name="rejection_reason"
+                            invisible="state not in ('submitted', 'rejected')"
+                            readonly="state == 'rejected'"
+                            groups="employee_attendance.group_attendance_dept_manager" />
+                    </group>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="attendance_correction_view_search" model="ir.ui.view">
+        <field name="name">attendance.correction.search</field>
+        <field name="model">attendance.correction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="employee_id" />
+                <field name="department_id" />
+                <filter name="filter_submitted" string="Waiting Approval"
+                    domain="[('state', '=', 'submitted')]" />
+                <filter name="filter_approved" string="Approved"
+                    domain="[('state', '=', 'approved')]" />
+                <group>
+                    <filter name="group_employee" string="Employee"
+                        context="{'group_by': 'employee_id'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_attendance_correction" model="ir.actions.act_window">
+        <field name="name">Correction Requests</field>
+        <field name="res_model">attendance.correction</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

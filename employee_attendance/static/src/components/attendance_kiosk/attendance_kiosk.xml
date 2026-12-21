@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="employee_attendance.AttendanceKiosk">
+        <div class="o_emp_kiosk d-flex flex-column h-100 w-100 overflow-hidden">
+            <!-- Top Kiosk Bar -->
+            <header class="o_kiosk_header px-4 py-3 text-white d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-sm">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="o_kiosk_brand_icon">
+                        <i class="fa fa-tablet fa-lg"/>
+                    </span>
+                    <div>
+                        <div class="fw-bold fs-4 lh-sm">Lobby Attendance Kiosk</div>
+                        <div class="small opacity-75">
+                            <t t-out="this.state.companyName"/> •
+                            <t t-out="this.workingCount"/> Working Now
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-4">
+                    <div class="text-end">
+                        <div class="o_kiosk_clock fw-bold font-monospace lh-1">
+                            <t t-out="this.state.nowDisplay"/>
+                        </div>
+                        <div class="small opacity-75">
+                            <t t-out="this.state.todayDisplay"/>
+                        </div>
+                    </div>
+                    <button class="btn btn-light btn-sm rounded-pill px-3 fw-semibold"
+                            t-on-click="() => this.exitKiosk()">
+                        <i class="fa fa-sign-out me-1"/>Exit Kiosk
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Kiosk Body -->
+            <main class="flex-grow-1 overflow-auto p-3 p-md-4 position-relative">
+                <!-- Greeting / Confirmation Screen -->
+                <div t-if="this.state.greeting"
+                     class="o_kiosk_greeting_wrap d-flex align-items-center justify-content-center h-100">
+                    <div class="o_kiosk_greeting_card card border-0 shadow-lg rounded-4 text-center p-4 p-md-5"
+                         t-att-class="this.state.greeting.action === 'check_in' ? 'o_kiosk_in' : 'o_kiosk_out'">
+                        <div class="o_kiosk_greeting_icon mx-auto mb-3">
+                            <i t-att-class="this.state.greeting.action === 'check_in' ? 'fa fa-check fa-3x' : 'fa fa-hand-peace-o fa-3x'"/>
+                        </div>
+                        <h2 class="fw-bold mb-1">
+                            <t t-if="this.state.greeting.action === 'check_in'">Welcome, </t>
+                            <t t-else="">Goodbye, </t>
+                            <t t-out="this.state.greeting.employee_name"/>!
+                        </h2>
+                        <p class="text-muted mb-3">
+                            <t t-out="this.state.greeting.department_name"/> •
+                            <t t-out="this.state.greeting.record_name"/>
+                        </p>
+                        <div class="display-6 fw-bold font-monospace mb-3">
+                            <t t-out="this.state.greeting.time_display"/>
+                        </div>
+                        <t t-if="this.state.greeting.action === 'check_in'">
+                            <div class="mb-4">
+                                <span t-if="this.state.greeting.is_late"
+                                      class="badge rounded-pill text-bg-danger px-4 py-2 fs-6">
+                                    Checked In (Late +<t t-out="this.state.greeting.late_minutes"/>m)
+                                </span>
+                                <span t-else=""
+                                      class="badge rounded-pill text-bg-success px-4 py-2 fs-6">
+                                    Checked In On Time
+                                </span>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+                                <span class="badge rounded-pill text-bg-primary px-4 py-2 fs-6">
+                                    Worked: <t t-out="this.state.greeting.worked_hours"/>h
+                                </span>
+                                <span t-if="this.state.greeting.overtime_hours &gt; 0"
+                                      class="badge rounded-pill text-bg-info px-4 py-2 fs-6">
+                                    Overtime: <t t-out="this.state.greeting.overtime_hours"/>h
+                                </span>
+                            </div>
+                        </t>
+                        <div class="text-muted small mb-3">
+                            Returning to employee list in <strong><t t-out="this.state.countdown"/>s</strong>...
+                        </div>
+                        <button class="btn btn-primary rounded-pill px-5 py-2 fw-semibold"
+                                t-on-click="() => this.dismissGreeting()">
+                            Done Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Employee Directory Screen -->
+                <div t-else="" class="container-xl">
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-md-8 col-lg-6">
+                            <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden bg-white">
+                                <span class="input-group-text bg-white border-0 ps-4">
+                                    <i class="fa fa-search text-muted"/>
+                                </span>
+                                <input type="text"
+                                       class="form-control border-0 shadow-none"
+                                       placeholder="Tap your name or search by code / department..."
+                                       t-model.proxy="this.state.searchQuery"/>
+                                <button t-if="this.state.searchQuery"
+                                        class="btn btn-link text-muted pe-3"
+                                        type="button"
+                                        t-on-click="() => { this.state.searchQuery = ''; }">
+                                    <i class="fa fa-times"/>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div t-if="this.state.loading" class="text-center py-5">
+                        <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                        <p class="text-muted mt-2">Loading employees...</p>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div t-elif="!this.filteredEmployees.length" class="text-center py-5 text-muted">
+                        <i class="fa fa-users fa-3x mb-3 opacity-50"/>
+                        <h5>No employees found</h5>
+                        <p class="small mb-0">Try a different search or ask HR to add employee profiles.</p>
+                    </div>
+
+                    <!-- Employee Cards Grid -->
+                    <div t-else="" class="row g-3">
+                        <t t-foreach="this.filteredEmployees" t-as="emp" t-key="emp.id">
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                <button type="button"
+                                        class="o_kiosk_emp_card card border-0 shadow-sm rounded-4 w-100 h-100 p-3 text-start"
+                                        t-on-click="() => this.selectEmployee(emp)">
+                                    <div class="d-flex justify-content-between align-items-start mb-2 w-100">
+                                        <span class="o_kiosk_avatar fw-bold">
+                                            <t t-out="(emp.name || '?')[0].toUpperCase()"/>
+                                        </span>
+                                        <span t-if="emp.current_state === 'checked_in'"
+                                              class="badge rounded-pill text-bg-success px-2 py-1">
+                                            <i class="fa fa-circle me-1"/>In
+                                            <t t-if="emp.check_in_display"> <t t-out="emp.check_in_display"/></t>
+                                        </span>
+                                        <span t-else=""
+                                              class="badge rounded-pill bg-light text-secondary border px-2 py-1">
+                                            Out
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-dark fs-6 text-truncate w-100">
+                                        <t t-out="emp.name"/>
+                                    </div>
+                                    <div class="small text-muted text-truncate w-100">
+                                        <t t-out="emp.department_name"/>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top w-100 small">
+                                        <span class="text-muted"><t t-out="emp.employee_code"/></span>
+                                        <span t-if="!emp.has_pin" class="text-danger fw-semibold">
+                                            <i class="fa fa-exclamation-triangle me-1"/>No PIN
+                                        </span>
+                                        <span t-else="" class="text-primary fw-semibold">
+                                            <t t-if="emp.current_state === 'checked_in'">Check Out →</t>
+                                            <t t-else="">Check In →</t>
+                                        </span>
+                                    </div>
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Touch-friendly PIN Numpad Overlay -->
+                <div t-if="this.state.selectedEmployee"
+                     class="o_kiosk_modal_backdrop d-flex align-items-center justify-content-center p-3">
+                    <div class="o_kiosk_pin_card card border-0 shadow-lg rounded-4 p-4 w-100">
+                        <div class="text-center mb-3">
+                            <span class="o_kiosk_avatar o_kiosk_avatar_lg mx-auto mb-2 fw-bold">
+                                <t t-out="(this.state.selectedEmployee.name || '?')[0].toUpperCase()"/>
+                            </span>
+                            <h4 class="fw-bold mb-0"><t t-out="this.state.selectedEmployee.name"/></h4>
+                            <div class="small text-muted">
+                                <t t-out="this.state.selectedEmployee.department_name"/> •
+                                <span t-if="this.state.selectedEmployee.current_state === 'checked_in'" class="text-danger fw-semibold">
+                                    Check Out
+                                </span>
+                                <span t-else="" class="text-success fw-semibold">
+                                    Check In
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="o_kiosk_pin_display rounded-3 bg-light text-center py-3 mb-2 font-monospace fs-2 fw-bold">
+                            <t t-if="this.state.pin"><t t-out="this.maskedPin"/></t>
+                            <span t-else="" class="text-muted fs-6 fw-normal">Enter 4–6 digit PIN</span>
+                        </div>
+
+                        <div t-if="this.state.pinError" class="alert alert-danger py-2 px-3 small text-center mb-3 rounded-3">
+                            <i class="fa fa-exclamation-circle me-1"/>
+                            <t t-out="this.state.pinError"/>
+                        </div>
+                        <div t-else="" class="mb-3"/>
+
+                        <div class="o_kiosk_numpad mb-3">
+                            <t t-foreach="this.numpadKeys" t-as="digit" t-key="digit">
+                                <button type="button"
+                                        class="btn btn-light border o_kiosk_key fw-bold fs-4 rounded-3"
+                                        t-att-disabled="this.state.submitting"
+                                        t-on-click="() => this.pressDigit(digit)">
+                                    <t t-out="digit"/>
+                                </button>
+                            </t>
+                            <button type="button"
+                                    class="btn btn-outline-secondary o_kiosk_key fw-semibold rounded-3"
+                                    t-att-disabled="this.state.submitting"
+                                    t-on-click="() => this.clearPin()">
+                                Clear
+                            </button>
+                            <button type="button"
+                                    class="btn btn-light border o_kiosk_key fw-bold fs-4 rounded-3"
+                                    t-att-disabled="this.state.submitting"
+                                    t-on-click="() => this.pressDigit('0')">
+                                0
+                            </button>
+                            <button type="button"
+                                    class="btn btn-outline-secondary o_kiosk_key fw-semibold rounded-3"
+                                    t-att-disabled="this.state.submitting"
+                                    t-on-click="() => this.backspacePin()">
+                                <i class="fa fa-chevron-left"/>
+                            </button>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button"
+                                    class="btn btn-outline-secondary rounded-pill py-2 flex-fill fw-semibold"
+                                    t-att-disabled="this.state.submitting"
+                                    t-on-click="() => this.cancelPin()">
+                                Cancel
+                            </button>
+                            <button type="button"
+                                    class="btn btn-primary rounded-pill py-2 flex-fill fw-semibold"
+                                    t-att-disabled="this.state.submitting"
+                                    t-on-click="() => this.submitPin()">
+                                <t t-if="this.state.submitting">Checking...</t>
+                                <t t-else="">Confirm</t>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </t>
+</templates>

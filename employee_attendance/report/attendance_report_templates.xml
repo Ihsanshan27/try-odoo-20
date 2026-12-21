@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_attendance_summary_template">
+        <t t-set="company" t-value="env.company" />
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <div class="page"
+                    style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #1f2937;">
+                    <!-- Header Banner -->
+                    <table
+                        style="width: 100%; border-collapse: collapse; margin-bottom: 16px; border-bottom: 2px solid #4f46e5;">
+                        <tr>
+                            <td style="padding-bottom: 10px;">
+                                <h2 style="margin: 0; color: #4f46e5; font-size: 20px;">Employee
+                                    Attendance Summary</h2>
+                                <div style="color: #6b7280; margin-top: 4px;">
+                                    <span t-out="company.name" />
+                                </div>
+                            </td>
+                            <td
+                                style="text-align: right; padding-bottom: 10px; vertical-align: bottom;">
+                                <div><strong>Period:</strong> <span t-out="date_from" /> to <span
+                                        t-out="date_to" /></div>
+                                <div>
+                                    <strong>Department:</strong>
+                                    <span t-out="department" />
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Summary KPI Strip -->
+                    <table
+                        style="width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px 16px -8px;">
+                        <tr>
+                            <td
+                                style="width: 25%; background: #eef2ff; padding: 10px; border-radius: 6px; text-align: center;">
+                                <div
+                                    style="font-size: 10px; color: #4f46e5; text-transform: uppercase;">Total
+                                    Records
+                                </div>
+                                <div style="font-size: 18px; font-weight: bold;">
+                                    <span t-out="total_records" />
+                                </div>
+                            </td>
+                            <td
+                                style="width: 25%; background: #ecfdf5; padding: 10px; border-radius: 6px; text-align: center;">
+                                <div
+                                    style="font-size: 10px; color: #059669; text-transform: uppercase;">Worked
+                                    Hours
+                                </div>
+                                <div style="font-size: 18px; font-weight: bold;"><span
+                                        t-out="total_hours" />h</div>
+                            </td>
+                            <td
+                                style="width: 25%; background: #eff6ff; padding: 10px; border-radius: 6px; text-align: center;">
+                                <div
+                                    style="font-size: 10px; color: #0284c7; text-transform: uppercase;">Overtime
+                                </div>
+                                <div style="font-size: 18px; font-weight: bold;"><span
+                                        t-out="total_overtime" />h</div>
+                            </td>
+                            <td
+                                style="width: 25%; background: #fef2f2; padding: 10px; border-radius: 6px; text-align: center;">
+                                <div
+                                    style="font-size: 10px; color: #dc2626; text-transform: uppercase;">Late
+                                    Arrivals
+                                </div>
+                                <div style="font-size: 18px; font-weight: bold;">
+                                    <span t-out="late_count" />
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Attendance Table -->
+                    <table class="table table-sm table-bordered"
+                        style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                        <thead>
+                            <tr style="background-color: #4f46e5; color: #ffffff;">
+                                <th style="padding: 6px;">Reference</th>
+                                <th style="padding: 6px;">Employee</th>
+                                <th style="padding: 6px;">Department</th>
+                                <th style="padding: 6px;">Mode</th>
+                                <th style="padding: 6px;">Check In</th>
+                                <th style="padding: 6px;">Check Out</th>
+                                <th style="padding: 6px; text-align: right;">Hours</th>
+                                <th style="padding: 6px; text-align: right;">OT</th>
+                                <th style="padding: 6px;">Late</th>
+                                <th style="padding: 6px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="not rows">
+                                <tr>
+                                    <td colspan="10"
+                                        style="text-align: center; padding: 16px; color: #6b7280;">
+                                        No attendance records found for this period.
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-foreach="rows" t-as="row">
+                                <tr>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['name']" />
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['employee']" />
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['department']" />
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['work_mode']" />
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['check_in']" />
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['check_out']" />
+                                    </td>
+                                    <td style="padding: 5px; text-align: right;">
+                                        <span t-out="row['worked_hours']" />
+                                    </td>
+                                    <td style="padding: 5px; text-align: right;">
+                                        <span t-out="row['overtime_hours']" />
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <t t-if="row['is_late']">
+                                            <span style="color: #dc2626; font-weight: bold;"> +<span
+                                                    t-out="row['late_minutes']" />m </span>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #059669;">On Time</span>
+                                        </t>
+                                    </td>
+                                    <td style="padding: 5px;">
+                                        <span t-out="row['state']" />
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #f3f4f6; font-weight: bold;">
+                                <th colspan="6" style="padding: 6px; text-align: right;">Totals</th>
+                                <th style="padding: 6px; text-align: right;"><span
+                                        t-out="total_hours" />h</th>
+                                <th style="padding: 6px; text-align: right;"><span
+                                        t-out="total_overtime" />h</th>
+                                <th colspan="2" />
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

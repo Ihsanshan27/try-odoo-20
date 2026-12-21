@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="attendance_shift_view_list" model="ir.ui.view">
+        <field name="name">attendance.shift.list</field>
+        <field name="model">attendance.shift</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" />
+                <field name="name" />
+                <field name="start_hour" widget="float_time" />
+                <field name="end_hour" widget="float_time" />
+                <field name="grace_minutes" />
+                <field name="standard_hours" widget="float_time" />
+                <field name="is_default" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="attendance_shift_view_form" model="ir.ui.view">
+        <field name="name">attendance.shift.form</field>
+        <field name="model">attendance.shift</field>
+        <field name="arch" type="xml">
+            <form string="Work Shift">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Regular Office (08:00 - 17:00)" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Schedule">
+                            <field name="code" />
+                            <field name="start_hour" widget="float_time" />
+                            <field name="end_hour" widget="float_time" />
+                        </group>
+                        <group string="Attendance Rules">
+                            <field name="grace_minutes" />
+                            <field name="standard_hours" widget="float_time" />
+                            <field name="is_default" />
+                            <field name="active" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_attendance_shift" model="ir.actions.act_window">
+        <field name="name">Work Shifts</field>
+        <field name="res_model">attendance.shift</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

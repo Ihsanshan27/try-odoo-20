@@ -1,0 +1,33 @@
+<odoo>
+    <data>
+          <record id="object0" model="latihan_perpustakaan.latihan_perpustakaan">
+            <field name="name">Object 0</field>
+            <field name="umur">20</field>
+            <field name="pekerjaan">Mahasiswa</field>
+          </record>
+
+          <record id="object1" model="latihan_perpustakaan.latihan_perpustakaan">
+            <field name="name">Object 1</field>
+            <field name="umur">25</field>
+            <field name="pekerjaan">Karyawan</field>
+          </record>
+
+          <record id="object2" model="latihan_perpustakaan.latihan_perpustakaan">
+            <field name="name">Object 2</field>
+            <field name="umur">30</field>
+            <field name="pekerjaan">Dosen</field>
+          </record>
+
+          <record id="object3" model="latihan_perpustakaan.latihan_perpustakaan">
+            <field name="name">Object 3</field>
+            <field name="umur">22</field>
+            <field name="pekerjaan">Pustakawan</field>
+          </record>
+
+          <record id="object4" model="latihan_perpustakaan.latihan_perpustakaan">
+            <field name="name">Object 4</field>
+            <field name="umur">28</field>
+            <field name="pekerjaan">Penulis</field>
+          </record>
+    </data>
+</odoo>

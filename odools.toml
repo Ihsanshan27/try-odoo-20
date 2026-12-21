@@ -1,0 +1,19 @@
+[[config]]
+name = "Odoo 20"
+odoo_path = "C:\\Program Files\\Odoo 20.0.20261210\\server"
+addons_paths = [
+    "C:\\Program Files\\Odoo 20.0.20261210\\server\\odoo\\addons",
+    "C:\\Program Files\\Odoo 20.0.20261210\\server\\addons",
+    "E:\\Odoo\\custom_addons"
+]
+python_path = "C:\\Program Files\\Odoo 20.0.20261210\\python\\python.exe"
+
+[[config.diagnostic_filters]]
+codes = ["OLS.*"]
+path_type = "in"
+paths = ["**/Program Files/**"]
+
+[[config.diagnostic_filters]]
+codes = ["OLS05056"]
+path_type = "in"
+paths = ["**/*", "e:/**", "E:/**"]

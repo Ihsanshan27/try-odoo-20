@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_attendance_root"
+        name="Attendance"
+        sequence="10" />
+
+    <menuitem id="menu_attendance_dashboard"
+        name="My Attendance"
+        parent="menu_attendance_root"
+        action="action_attendance_dashboard"
+        sequence="5" />
+
+    <menuitem id="menu_attendance_kiosk"
+        name="Kiosk Mode"
+        parent="menu_attendance_root"
+        action="action_attendance_kiosk"
+        groups="employee_attendance.group_attendance_dept_manager"
+        sequence="8" />
+
+    <menuitem id="menu_attendance_records"
+        name="Attendance Records"
+        parent="menu_attendance_root"
+        action="action_attendance_record"
+        sequence="10" />
+
+    <menuitem id="menu_attendance_corrections"
+        name="Correction Requests"
+        parent="menu_attendance_root"
+        action="action_attendance_correction"
+        sequence="15" />
+
+    <menuitem id="menu_attendance_employees"
+        name="Employees"
+        parent="menu_attendance_root"
+        action="action_attendance_employee"
+        groups="employee_attendance.group_attendance_dept_manager"
+        sequence="20" />
+
+    <menuitem id="menu_attendance_reporting"
+        name="Reporting"
+        parent="menu_attendance_root"
+        groups="employee_attendance.group_attendance_dept_manager"
+        sequence="30" />
+
+    <menuitem id="menu_attendance_summary_report"
+        name="Attendance Summary"
+        parent="menu_attendance_reporting"
+        action="action_attendance_report_wizard"
+        sequence="10" />
+
+    <menuitem id="menu_attendance_config"
+        name="Configuration"
+        parent="menu_attendance_root"
+        groups="employee_attendance.group_attendance_manager"
+        sequence="40" />
+
+    <menuitem id="menu_attendance_departments"
+        name="Departments"
+        parent="menu_attendance_config"
+        action="action_attendance_department"
+        sequence="10" />
+
+    <menuitem id="menu_attendance_shifts"
+        name="Work Shifts"
+        parent="menu_attendance_config"
+        action="action_attendance_shift"
+        sequence="20" />
+</odoo>

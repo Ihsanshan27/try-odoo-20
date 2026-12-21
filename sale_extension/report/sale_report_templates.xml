@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit built-in Quotation / Sales Order QWeb PDF template -->
+    <template id="report_saleorder_document_inherit_sale_ext"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@id='informations']" position="after">
+            <div t-if="doc.delivery_note" class="alert alert-info mb-3 py-2 px-3">
+                <strong>Delivery Note:</strong>
+                <span t-out="doc.delivery_note"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Inherit Form View: base.view_partner_form -->
+    <record id="view_partner_form_inherit_contact_ext" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.contact.extension</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- Insert custom fields right after the existing Tags (category_id) field -->
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="customer_level"/>
+                <field name="nik_ktp" placeholder="e.g. 3201012345670001"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. Inherit List View: base.view_partner_tree -->
+    <record id="view_partner_list_inherit_contact_ext" model="ir.ui.view">
+        <field name="name">res.partner.list.inherit.contact.extension</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="customer_level"
+                       optional="show"
+                       widget="badge"
+                       decoration-muted="customer_level == 'regular'"
+                       decoration-warning="customer_level == 'vip'"
+                       decoration-success="customer_level == 'platinum'"/>
+                <field name="nik_ktp" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. Inherit Search View: base.view_res_partner_filter -->
+    <record id="view_res_partner_filter_inherit_contact_ext" model="ir.ui.view">
+        <field name="name">res.partner.select.inherit.contact.extension</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_vat_set']" position="after">
+                <filter name="filter_vip_customers"
+                        string="VIP &amp; Platinum"
+                        domain="[('customer_level', 'in', ('vip', 'platinum'))]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_country']" position="after">
+                <filter name="group_customer_level"
+                        string="Customer Level"
+                        context="{'group_by': 'customer_level'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,32 @@
+.o_emp_att_dashboard {
+   background-color: #f4f6fa;
+
+   .o_att_hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+   }
+
+   .o_att_clock_display {
+      font-size: 2.35rem;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+   }
+
+   .o_att_icon_circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+   }
+
+   .o_att_kpi_card {
+      transition:
+         transform 0.15s ease,
+         box-shadow 0.15s ease;
+
+      &:hover {
+         transform: translateY(-2px);
+      }
+   }
+}

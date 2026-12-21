@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="employee_attendance.AttendanceDashboard">
+        <div class="o_emp_att_dashboard h-100 overflow-auto p-3 p-md-4">
+            <div class="container-xl">
+                <!-- Loading State -->
+                <div t-if="this.state.loading" class="text-center py-5">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                    <p class="text-muted mt-2">Loading attendance workspace...</p>
+                </div>
+
+                <!-- Unlinked User Onboarding Banner -->
+                <div t-elif="!this.state.data.has_employee" class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center mx-auto" style="max-width: 640px;">
+                    <div class="mb-3">
+                        <span class="o_att_icon_circle bg-warning-subtle text-warning">
+                            <i class="fa fa-user-plus fa-2x"/>
+                        </span>
+                    </div>
+                    <h3 class="fw-bold mb-2">Welcome, <t t-out="this.state.data.user_name"/>!</h3>
+                    <p class="text-muted mb-4">
+                        Your Odoo user account is not linked to an Employee profile yet.
+                        Ask HR or an Admin to link your user account under <strong>Employees</strong> to start checking in.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <button t-if="this.state.data.is_hr" class="btn btn-primary px-4 rounded-pill"
+                                t-on-click="() => this.openAction('employee_attendance.action_attendance_employee')">
+                            <i class="fa fa-users me-2"/>Manage Employees
+                        </button>
+                        <button class="btn btn-outline-secondary px-4 rounded-pill"
+                                t-on-click="() => this.loadDashboard()">
+                            <i class="fa fa-refresh me-2"/>Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Employee Dashboard -->
+                <t t-else="">
+                    <!-- Top Hero Greeting & Real-time Clock -->
+                    <div class="o_att_hero rounded-4 p-4 mb-4 text-white shadow-sm">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-7">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1">
+                                        <i class="fa fa-building-o me-1"/>
+                                        <t t-out="this.state.data.department_name"/>
+                                    </span>
+                                    <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1">
+                                        <i class="fa fa-clock-o me-1"/>
+                                        <t t-out="this.state.data.shift_name"/>
+                                    </span>
+                                </div>
+                                <h2 class="fw-bold mb-1 text-white">
+                                    Hello, <t t-out="this.state.data.employee_name"/>
+                                </h2>
+                                <p class="mb-0 opacity-75">
+                                    <t t-out="this.state.data.job_title"/> • ID: <t t-out="this.state.data.employee_code"/> • Shift: <t t-out="this.state.data.shift_window"/>
+                                </p>
+                            </div>
+                            <div class="col-md-5 text-md-end">
+                                <div class="o_att_clock_display fw-bold font-monospace">
+                                    <t t-out="this.state.nowDisplay"/>
+                                </div>
+                                <div class="opacity-75 small">
+                                    <t t-out="this.state.todayDisplay"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manager / HR Quick Alert Bar -->
+                    <div t-if="this.state.data.is_hr or this.state.data.is_dept_manager"
+                         class="alert alert-light border shadow-sm rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 px-4 py-3">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="fw-semibold text-dark">
+                                <i class="fa fa-shield text-primary me-2"/>Team Overview:
+                            </span>
+                            <span class="badge rounded-pill text-bg-success px-3 py-2">
+                                <i class="fa fa-circle me-1"/>
+                                <t t-out="this.state.data.team_working"/> Currently Working
+                            </span>
+                            <span class="badge rounded-pill text-bg-warning px-3 py-2">
+                                <i class="fa fa-hourglass-half me-1"/>
+                                <t t-out="this.state.data.team_pending_approvals"/> Pending Approvals
+                            </span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                    t-on-click="() => this.openAction('employee_attendance.action_attendance_record')">
+                                Review Records
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+                                    t-on-click="() => this.openAction('employee_attendance.action_attendance_correction')">
+                                Review Corrections
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid: Check-In/Out Card + Monthly KPIs -->
+                    <div class="row g-4 mb-4">
+                        <!-- Check-In / Check-Out Action Card -->
+                        <div class="col-lg-5">
+                            <div class="card border-0 shadow-sm rounded-4 h-100">
+                                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                    <t t-if="this.state.data.active_session">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fs-6">
+                                                    <i class="fa fa-circle fa-beat-fade me-1"/> Working Now
+                                                </span>
+                                                <span t-if="this.state.data.active_session.is_late"
+                                                      class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                                    Late +<t t-out="this.state.data.active_session.late_minutes"/>m
+                                                </span>
+                                            </div>
+                                            <div class="text-center my-3 py-3 rounded-4 bg-light">
+                                                <div class="text-muted small text-uppercase fw-semibold">Elapsed Time</div>
+                                                <div class="display-5 fw-bold font-monospace text-dark my-1">
+                                                    <t t-out="this.state.elapsedDisplay"/>
+                                                </div>
+                                                <div class="small text-muted">
+                                                    Checked in at <strong><t t-out="this.state.data.active_session.check_in_display"/></strong>
+                                                    (<t t-out="this.state.data.active_session.name"/>)
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small text-muted fw-semibold">Check-Out Notes (Optional)</label>
+                                                <input type="text" class="form-control rounded-3"
+                                                       placeholder="Summary of today's tasks..."
+                                                       t-model.proxy="this.state.notes"/>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-danger btn-lg w-100 rounded-pill fw-semibold py-3 shadow-sm"
+                                                t-att-disabled="this.state.submitting"
+                                                t-on-click="() => this.onCheckOut()">
+                                            <i class="fa fa-sign-out me-2"/>
+                                            <t t-if="this.state.submitting">Processing...</t>
+                                            <t t-else="">Check Out Now</t>
+                                        </button>
+                                    </t>
+
+                                    <t t-else="">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2 fs-6">
+                                                    <i class="fa fa-coffee me-1"/> Not Checked In
+                                                </span>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small text-muted fw-semibold">Work Mode</label>
+                                                <div class="btn-group w-100" role="group">
+                                                    <button type="button"
+                                                            t-attf-class="btn {{this.state.workMode === 'wfo' ? 'btn-primary' : 'btn-outline-secondary'}}"
+                                                            t-on-click="() => this.setWorkMode('wfo')">
+                                                        <i class="fa fa-building me-1"/>WFO
+                                                    </button>
+                                                    <button type="button"
+                                                            t-attf-class="btn {{this.state.workMode === 'wfh' ? 'btn-primary' : 'btn-outline-secondary'}}"
+                                                            t-on-click="() => this.setWorkMode('wfh')">
+                                                        <i class="fa fa-home me-1"/>WFH
+                                                    </button>
+                                                    <button type="button"
+                                                            t-attf-class="btn {{this.state.workMode === 'onsite' ? 'btn-primary' : 'btn-outline-secondary'}}"
+                                                            t-on-click="() => this.setWorkMode('onsite')">
+                                                        <i class="fa fa-map-marker me-1"/>On-Site
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="mb-4">
+                                                <label class="form-label small text-muted fw-semibold">Notes (Optional)</label>
+                                                <input type="text" class="form-control rounded-3"
+                                                       placeholder="e.g. Working on monthly report..."
+                                                       t-model.proxy="this.state.notes"/>
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-success btn-lg w-100 rounded-pill fw-semibold py-3 shadow-sm"
+                                                t-att-disabled="this.state.submitting"
+                                                t-on-click="() => this.onCheckIn()">
+                                            <i class="fa fa-sign-in me-2"/>
+                                            <t t-if="this.state.submitting">Recording...</t>
+                                            <t t-else="">Check In Now</t>
+                                        </button>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KPI Summary Cards & Quick Links -->
+                        <div class="col-lg-7">
+                            <div class="row g-3 mb-3">
+                                <div class="col-6 col-md-3">
+                                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 o_att_kpi_card">
+                                        <div class="text-muted small">Present Days</div>
+                                        <div class="fs-2 fw-bold text-primary mt-1">
+                                            <t t-out="this.state.data.kpis?.present_days ?? 0"/>
+                                        </div>
+                                        <div class="small text-muted">This month</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 o_att_kpi_card">
+                                        <div class="text-muted small">Worked Hours</div>
+                                        <div class="fs-2 fw-bold text-success mt-1">
+                                            <t t-out="this.state.data.kpis?.total_hours ?? 0"/>h
+                                        </div>
+                                        <div class="small text-muted">This month</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 o_att_kpi_card">
+                                        <div class="text-muted small">Overtime</div>
+                                        <div class="fs-2 fw-bold text-info mt-1">
+                                            <t t-out="this.state.data.kpis?.overtime_hours ?? 0"/>h
+                                        </div>
+                                        <div class="small text-muted">Extra hours</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="card border-0 shadow-sm rounded-4 p-3 h-100 o_att_kpi_card">
+                                        <div class="text-muted small">Late Arrivals</div>
+                                        <div class="fs-2 fw-bold text-danger mt-1">
+                                            <t t-out="this.state.data.kpis?.late_count ?? 0"/>
+                                        </div>
+                                        <div class="small text-muted">This month</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity Table -->
+                            <div class="card border-0 shadow-sm rounded-4">
+                                <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Recent Attendance</h5>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-light rounded-pill px-3"
+                                                t-on-click="() => this.openAction('employee_attendance.action_attendance_correction')">
+                                            <i class="fa fa-edit me-1"/>Request Correction
+                                        </button>
+                                        <button class="btn btn-sm btn-light rounded-pill px-3"
+                                                t-on-click="() => this.openAction('employee_attendance.action_attendance_record')">
+                                            View All
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body px-4 pb-3 pt-1">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead class="text-muted small">
+                                                <tr>
+                                                    <th>Reference</th>
+                                                    <th>Mode</th>
+                                                    <th>Check In</th>
+                                                    <th>Check Out</th>
+                                                    <th class="text-end">Hours</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="!(this.state.data.recent_records?.length)">
+                                                    <tr>
+                                                        <td colspan="6" class="text-center text-muted py-4">
+                                                            No attendance records yet. Click <strong>Check In Now</strong> to start!
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                                <t t-foreach="this.state.data.recent_records or []" t-as="rec" t-key="rec.id">
+                                                    <tr style="cursor: pointer;" t-on-click="() => this.openRecord(rec.id)">
+                                                        <td class="fw-semibold">
+                                                            <t t-out="rec.name"/>
+                                                            <span t-if="rec.is_late" class="badge text-bg-danger ms-1">Late</span>
+                                                        </td>
+                                                        <td><span class="badge bg-light text-dark border"><t t-out="rec.work_mode"/></span></td>
+                                                        <td><t t-out="rec.check_in"/></td>
+                                                        <td><t t-out="rec.check_out"/></td>
+                                                        <td class="text-end fw-semibold"><t t-out="rec.worked_hours"/>h</td>
+                                                        <td>
+                                                            <span t-attf-class="badge rounded-pill {{rec.state === 'approved' ? 'text-bg-success' : rec.state === 'checked_in' ? 'text-bg-warning' : rec.state === 'checked_out' ? 'text-bg-primary' : 'text-bg-secondary'}}">
+                                                                <t t-out="rec.state_label"/>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,107 @@
+.o_emp_kiosk {
+    background: linear-gradient(160deg, #f1f5f9 0%, #e0e7ff 100%);
+    min-height: 100vh;
+
+    .o_kiosk_header {
+        background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+    }
+
+    .o_kiosk_brand_icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.18);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .o_kiosk_clock {
+        font-size: 1.75rem;
+        letter-spacing: 0.04em;
+    }
+
+    .o_kiosk_emp_card {
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(79, 70, 229, 0.18) !important;
+        }
+    }
+
+    .o_kiosk_avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+
+        &.o_kiosk_avatar_lg {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            font-size: 1.5rem;
+        }
+    }
+
+    .o_kiosk_modal_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        z-index: 1050;
+    }
+
+    .o_kiosk_pin_card {
+        max-width: 380px;
+    }
+
+    .o_kiosk_pin_display {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0.35em;
+    }
+
+    .o_kiosk_numpad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .o_kiosk_key {
+        height: 58px;
+    }
+
+    .o_kiosk_greeting_card {
+        max-width: 520px;
+        width: 100%;
+
+        &.o_kiosk_in .o_kiosk_greeting_icon {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        &.o_kiosk_out .o_kiosk_greeting_icon {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+    }
+
+    .o_kiosk_greeting_icon {
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

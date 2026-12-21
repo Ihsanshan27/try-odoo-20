@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- OWL Dashboard Client Action -->
+    <record id="action_attendance_dashboard" model="ir.actions.client">
+        <field name="name">My Attendance</field>
+        <field name="tag">employee_attendance.dashboard</field>
+    </record>
+
+    <!-- List View -->
+    <record id="attendance_record_view_list" model="ir.ui.view">
+        <field name="name">attendance.record.list</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'"
+                decoration-warning="state == 'checked_in'"
+                decoration-primary="state == 'checked_out'"
+                decoration-success="state == 'approved' and not is_late"
+                decoration-danger="is_late">
+                <field name="name" />
+                <field name="employee_id" />
+                <field name="department_id" optional="show" />
+                <field name="work_mode" widget="badge" optional="show" />
+                <field name="check_in" />
+                <field name="check_out" />
+                <field name="worked_hours" widget="float_time" sum="Total Hours" />
+                <field name="overtime_hours" widget="float_time" sum="Total Overtime"
+                    optional="show" />
+                <field name="is_late" optional="show" />
+                <field name="late_minutes" optional="hide" />
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-warning="state == 'checked_in'"
+                    decoration-primary="state == 'checked_out'"
+                    decoration-success="state == 'approved'" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="attendance_record_view_form" model="ir.ui.view">
+        <field name="name">attendance.record.form</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Record">
+                <header>
+                    <button name="action_check_in" string="Check In" type="object"
+                        class="btn-primary" invisible="state != 'draft'" />
+                    <button name="action_check_out" string="Check Out" type="object"
+                        class="btn-primary" invisible="state != 'checked_in'" />
+                    <button name="action_approve" string="Approve" type="object"
+                        class="btn-success" invisible="state != 'checked_out'"
+                        groups="employee_attendance.group_attendance_dept_manager" />
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                        invisible="state == 'draft'"
+                        groups="employee_attendance.group_attendance_manager" />
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,checked_in,checked_out,approved" />
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success"
+                        invisible="state != 'approved'" />
+                    <widget name="web_ribbon" title="Late Arrival" bg_color="text-bg-danger"
+                        invisible="not is_late or state == 'approved'" />
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Employee &amp; Schedule">
+                            <field name="employee_id" readonly="state != 'draft'" />
+                            <field name="department_id" />
+                            <field name="shift_id" readonly="state == 'approved'"
+                                groups="employee_attendance.group_attendance_dept_manager" />
+                            <field name="shift_id" readonly="1"
+                                groups="!employee_attendance.group_attendance_dept_manager" />
+                            <field name="work_mode" readonly="state == 'approved'" />
+                        </group>
+                        <group string="Timing &amp; Metrics">
+                            <field name="check_in" readonly="state == 'approved'"
+                                groups="employee_attendance.group_attendance_dept_manager" />
+                            <field name="check_in" readonly="1"
+                                groups="!employee_attendance.group_attendance_dept_manager" />
+                            <field name="check_out" readonly="state == 'approved'"
+                                groups="employee_attendance.group_attendance_dept_manager" />
+                            <field name="check_out" readonly="1"
+                                groups="!employee_attendance.group_attendance_dept_manager" />
+                            <field name="worked_hours" widget="float_time" />
+                            <field name="overtime_hours" widget="float_time" />
+                            <field name="is_late" />
+                            <field name="late_minutes" invisible="not is_late" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Optional attendance notes..."
+                                readonly="state == 'approved'" />
+                        </page>
+                        <page string="Location Info"
+                            groups="employee_attendance.group_attendance_dept_manager">
+                            <group>
+                                <field name="latitude" readonly="1" />
+                                <field name="longitude" readonly="1" />
+                                <field name="location_note" readonly="1" />
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <!-- Calendar View -->
+    <record id="attendance_record_view_calendar" model="ir.ui.view">
+        <field name="name">attendance.record.calendar</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <calendar string="Attendance Calendar"
+                date_start="check_in"
+                date_stop="check_out"
+                mode="month"
+                color="color"
+                quick_create="0">
+                <field name="employee_id" />
+                <field name="work_mode" />
+                <field name="worked_hours" widget="float_time" />
+                <field name="state" />
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="attendance_record_view_graph" model="ir.ui.view">
+        <field name="name">attendance.record.graph</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <graph string="Worked Hours Analysis" type="bar">
+                <field name="department_id" />
+                <field name="worked_hours" type="measure" />
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="attendance_record_view_pivot" model="ir.ui.view">
+        <field name="name">attendance.record.pivot</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Summary Pivot">
+                <field name="department_id" type="row" />
+                <field name="employee_id" type="row" />
+                <field name="check_in" interval="month" type="col" />
+                <field name="worked_hours" type="measure" />
+                <field name="overtime_hours" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="attendance_record_view_search" model="ir.ui.view">
+        <field name="name">attendance.record.search</field>
+        <field name="model">attendance.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="employee_id" />
+                <field name="department_id" />
+                <filter name="filter_checked_in" string="Checked In"
+                    domain="[('state', '=', 'checked_in')]" />
+                <filter name="filter_checked_out" string="Waiting Approval"
+                    domain="[('state', '=', 'checked_out')]" />
+                <filter name="filter_approved" string="Approved"
+                    domain="[('state', '=', 'approved')]" />
+                <separator />
+                <filter name="filter_late" string="Late Arrivals" domain="[('is_late', '=', True)]" />
+                <filter name="filter_wfh" string="WFH" domain="[('work_mode', '=', 'wfh')]" />
+                <group>
+                    <filter name="group_employee" string="Employee"
+                        context="{'group_by': 'employee_id'}" />
+                    <filter name="group_department" string="Department"
+                        context="{'group_by': 'department_id'}" />
+                    <filter name="group_mode" string="Work Mode" context="{'group_by': 'work_mode'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_attendance_record" model="ir.actions.act_window">
+        <field name="name">Attendance Records</field>
+        <field name="res_model">attendance.record</field>
+        <field name="view_mode">list,calendar,graph,pivot,form</field>
+    </record>
+
+    <!-- Kiosk Mode Client Action -->
+    <record id="action_attendance_kiosk" model="ir.actions.client">
+        <field name="name">Kiosk Mode</field>
+        <field name="tag">employee_attendance.kiosk</field>
+        <field name="target">fullscreen</field>
+    </record>
+</odoo>

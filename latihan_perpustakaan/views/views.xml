@@ -1,0 +1,69 @@
+<odoo>
+  <data>
+    <!-- explicit list view definition -->
+    <record model="ir.ui.view" id="latihan_perpustakaan.list">
+      <field name="name">latihan_perpustakaan list</field>
+      <field name="model">latihan_perpustakaan.latihan_perpustakaan</field>
+      <field name="arch" type="xml">
+        <list>
+          <field name="name"/>
+          <field name="umur"/>
+          <field name="pekerjaan"/>
+          <field name="description"/>
+        </list>
+      </field>
+    </record>
+
+    <!-- explicit form view definition -->
+    <record model="ir.ui.view" id="latihan_perpustakaan.form">
+      <field name="name">latihan_perpustakaan form</field>
+      <field name="model">latihan_perpustakaan.latihan_perpustakaan</field>
+      <field name="arch" type="xml">
+        <form>
+          <sheet>
+            <group>
+              <field name="name"/>
+              <field name="umur"/>
+              <field name="pekerjaan"/>
+              <field name="description"/>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <!-- actions opening views on models -->
+    <record model="ir.actions.act_window" id="latihan_perpustakaan.action_window">
+      <field name="name">Latihan Perpustakaan</field>
+      <field name="res_model">latihan_perpustakaan.latihan_perpustakaan</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- server action to the one above -->
+    <record model="ir.actions.server" id="latihan_perpustakaan.action_server">
+      <field name="name">latihan_perpustakaan server</field>
+      <field name="model_id" ref="model_latihan_perpustakaan_latihan_perpustakaan"/>
+      <field name="state">code</field>
+      <field name="code">
+        action = {
+          "type": "ir.actions.act_window",
+          "view_mode": "list,form",
+          "res_model": model._name,
+        }
+      </field>
+    </record>
+
+    <!-- Top menu item -->
+    <menuitem name="Latihan Perpustakaan" id="latihan_perpustakaan.menu_root"/>
+
+    <!-- menu categories -->
+    <menuitem name="Menu 1" id="latihan_perpustakaan.menu_1" parent="latihan_perpustakaan.menu_root"/>
+    <menuitem name="Menu 2" id="latihan_perpustakaan.menu_2" parent="latihan_perpustakaan.menu_root"/>
+
+    <!-- actions -->
+    <menuitem name="List" id="latihan_perpustakaan.menu_1_list" parent="latihan_perpustakaan.menu_1"
+              action="latihan_perpustakaan.action_window"/>
+    <menuitem name="Server to list" id="latihan_perpustakaan.menu_2_list" parent="latihan_perpustakaan.menu_2"
+              action="latihan_perpustakaan.action_server"/>
+  </data>
+</odoo>

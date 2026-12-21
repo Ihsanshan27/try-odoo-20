@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_inherit_hr_ext" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.hr.extension</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Emergency Relation right after Emergency Contact Name -->
+            <xpath expr="//field[@name='emergency_contact']" position="after">
+                <field name="emergency_relation"/>
+            </xpath>
+
+            <!-- Add a custom group inside the Work tab -->
+            <xpath expr="//page[@name='work_information']//group[@name='work']" position="after">
+                <group name="hr_extra_info" string="Additional HR Info">
+                    <field name="bpjs_number" placeholder="e.g. 0001234567890"/>
+                    <field name="uniform_size"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
