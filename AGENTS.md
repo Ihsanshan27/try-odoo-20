@@ -35,9 +35,16 @@ description: Odoo 20 workspace rules to enforce consistency and prevent hallucin
 - **Timezones**: Database datetimes are UTC. Always format with `fields.Datetime.context_timestamp(...)` using `self.env.user.tz or 'Asia/Jakarta'`.
 
 ## 4. Mandatory Validation Before Finishing
-Before reporting work as complete, run:
-1. `py_compile` on every created/modified `.py` file using `C:\Program Files\Odoo 20.0.20261210\python\python.exe`.
-2. XML parse (`xml.etree.ElementTree.parse`) on every created/modified `.xml` file (and validate against `base\rng\*.rng` when touching `list`, `search`, `calendar`, `graph`, or `pivot` views).
-3. Verify all paths listed in `__manifest__.py` (`data` and `assets`) exist on disk.
-4. Clearly distinguish **static validation** from **runtime browser verification** — never claim a module was tested in Odoo UI unless observed.
-5. Always remind the user when a **service restart** or **module Upgrade / Update Apps List** is required (e.g., after adding fields, controllers, or XML views).
+Before reporting work as complete, run the workspace validator on every created/modified module:
+```powershell
+& "C:\Program Files\Odoo 20.0.20261210\python\python.exe" e:\Odoo\custom_addons\.agents\scripts\check_module.py <module_name>
+```
+This script verifies:
+1. `py_compile` + legacy Python anti-patterns (`_sql_constraints`, `type='json'`).
+2. XML parse + Odoo 20 RNG schema validation (`list`, `search`, `calendar`, `graph`, `pivot`) + legacy XML/QWeb/OWL 3 checks (`<tree>`, `decoration-secondary`, `t-esc`, `report_file`, `ir.rule`, bare `state.`, `t-model=`).
+3. Manifest `data` and `assets` paths exist on disk.
+4. `security/ir.access.csv` header and 6-column format.
+
+Also:
+- Clearly distinguish **static validation** from **runtime browser verification** — never claim a module was tested in Odoo UI unless observed.
+- Always remind the user when a **service restart** or **module Upgrade / Update Apps List** is required (e.g., after adding fields, controllers, or XML views).
