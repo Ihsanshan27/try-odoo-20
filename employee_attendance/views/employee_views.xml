@@ -1,140 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Kanban View -->
-    <record id="attendance_employee_view_kanban" model="ir.ui.view">
-        <field name="name">attendance.employee.kanban</field>
-        <field name="model">attendance.employee</field>
+    <!-- Inherit built-in hr.employee Form View -->
+    <record id="view_employee_form_inherit_employee_attendance" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.employee.attendance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
-            <kanban>
-                <field name="current_state" />
-                <templates>
-                    <t t-name="card" class="flex-row">
-                        <aside class="o_kanban_aside_full">
-                            <field name="photo" widget="image" class="o_image_64_cover" />
-                        </aside>
-                        <main class="ps-2">
-                            <div class="d-flex justify-content-between align-items-start gap-1">
-                                <field name="name" class="fw-bold fs-5" />
-                                <field name="current_state" widget="badge"
-                                    decoration-success="current_state == 'checked_in'"
-                                    decoration-muted="current_state == 'checked_out'" />
-                            </div>
-                            <field name="job_title" class="text-muted" />
-                            <field name="department_id" />
-                        </main>
-                    </t>
-                </templates>
-            </kanban>
-        </field>
-    </record>
+            <!-- Smart Button: Attendance count -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_attendances"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-clock-o"
+                        groups="employee_attendance.group_attendance_dept_manager">
+                    <field name="attendance_count" widget="statinfo" string="Attendances"/>
+                </button>
+            </xpath>
 
-    <!-- List View -->
-    <record id="attendance_employee_view_list" model="ir.ui.view">
-        <field name="name">attendance.employee.list</field>
-        <field name="model">attendance.employee</field>
-        <field name="arch" type="xml">
-            <list>
-                <field name="employee_code" />
-                <field name="name" />
-                <field name="department_id" />
-                <field name="shift_id" />
-                <field name="job_title" />
-                <field name="user_id" />
-                <field name="current_state" widget="badge"
-                    decoration-success="current_state == 'checked_in'"
-                    decoration-muted="current_state == 'checked_out'" />
-            </list>
-        </field>
-    </record>
-
-    <!-- Form View -->
-    <record id="attendance_employee_view_form" model="ir.ui.view">
-        <field name="name">attendance.employee.form</field>
-        <field name="model">attendance.employee</field>
-        <field name="arch" type="xml">
-            <form string="Employee">
-                <sheet>
-                    <div class="oe_button_box" name="button_box">
-                        <button name="action_view_attendances" type="object" class="oe_stat_button"
-                            icon="fa-clock-o">
-                            <field name="attendance_count" widget="statinfo" string="Attendances" />
-                        </button>
-                    </div>
-                    <field name="photo" widget="image" class="oe_avatar" />
-                    <div class="oe_title">
-                        <label for="name" />
-                        <h1>
-                            <field name="name" placeholder="e.g. Budi Santoso" />
-                        </h1>
-                    </div>
-                    <group>
-                        <group string="Work Information">
-                            <field name="employee_code" />
-                            <field name="department_id" />
-                            <field name="shift_id" />
-                            <field name="job_title" />
-                            <field name="join_date" />
-                        </group>
-                        <group string="Contact &amp; Account">
-                            <field name="email" widget="email" />
-                            <field name="phone" widget="phone" />
-                            <field name="user_id" />
-                            <field name="kiosk_pin" password="True" placeholder="4-6 digits"
-                                groups="employee_attendance.group_attendance_dept_manager" />
-                            <field name="active" />
-                        </group>
-                    </group>
-                    <notebook>
-                        <page string="Attendance History">
-                            <field name="attendance_ids" readonly="1">
-                                <list>
-                                    <field name="name" />
-                                    <field name="work_mode" />
-                                    <field name="check_in" />
-                                    <field name="check_out" />
-                                    <field name="worked_hours" widget="float_time" />
-                                    <field name="is_late" widget="boolean" />
-                                    <field name="state" widget="badge"
-                                        decoration-info="state == 'draft'"
-                                        decoration-warning="state == 'checked_in'"
-                                        decoration-primary="state == 'checked_out'"
-                                        decoration-success="state == 'approved'" />
-                                </list>
-                            </field>
-                        </page>
-                    </notebook>
-                </sheet>
-                <chatter />
-            </form>
-        </field>
-    </record>
-
-    <!-- Search View -->
-    <record id="attendance_employee_view_search" model="ir.ui.view">
-        <field name="name">attendance.employee.search</field>
-        <field name="model">attendance.employee</field>
-        <field name="arch" type="xml">
-            <search>
-                <field name="name" />
-                <field name="employee_code" />
-                <field name="department_id" />
-                <filter name="working_now" string="Currently Working"
-                    domain="[('attendance_ids.state', '=', 'checked_in')]" />
-                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
-                <group>
-                    <filter name="group_department" string="Department"
-                        context="{'group_by': 'department_id'}" />
-                    <filter name="group_shift" string="Work Shift"
-                        context="{'group_by': 'shift_id'}" />
+            <!-- Attendance Settings group inside the Work tab -->
+            <xpath expr="//page[@name='work_information']//group[@name='work']" position="after">
+                <group name="attendance_settings" string="Attendance &amp; Fingerprint Settings"
+                       groups="employee_attendance.group_attendance_dept_manager">
+                    <field name="shift_id"/>
+                    <field name="kiosk_pin" password="True" placeholder="4-6 digits"/>
+                    <field name="biometric_id" placeholder="e.g. 101"/>
                 </group>
-            </search>
+            </xpath>
         </field>
-    </record>
-
-    <!-- Action -->
-    <record id="action_attendance_employee" model="ir.actions.act_window">
-        <field name="name">Employees</field>
-        <field name="res_model">attendance.employee</field>
-        <field name="view_mode">kanban,list,form</field>
     </record>
 </odoo>

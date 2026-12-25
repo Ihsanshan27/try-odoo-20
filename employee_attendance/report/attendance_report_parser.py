@@ -21,7 +21,7 @@ class ReportAttendanceSummary(models.AbstractModel):
             date_from = fields.Date.to_date(data.get('date_from')) or fields.Date.today().replace(day=1)
             date_to = fields.Date.to_date(data.get('date_to')) or fields.Date.today()
             dept_id = data.get('department_id')
-            department_id = self.env['attendance.department'].browse(dept_id) if dept_id else False
+            department_id = self.env['hr.department'].browse(dept_id) if dept_id else False
 
         dt_from = datetime.combine(date_from, time.min)
         dt_to = datetime.combine(date_to, time.max)

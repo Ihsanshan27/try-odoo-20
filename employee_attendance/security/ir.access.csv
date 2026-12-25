@@ -1,14 +1,18 @@
 id,name,model_id,group_id/id,operation,domain
-access_attendance_department_user,attendance.department.user,attendance.department,group_attendance_user,r,
-access_attendance_department_manager,attendance.department.manager,attendance.department,group_attendance_manager,crud,
 access_attendance_shift_user,attendance.shift.user,attendance.shift,group_attendance_user,r,
 access_attendance_shift_manager,attendance.shift.manager,attendance.shift,group_attendance_manager,crud,
-access_attendance_employee_user,attendance.employee.user,attendance.employee,group_attendance_user,r,
-access_attendance_employee_manager,attendance.employee.manager,attendance.employee,group_attendance_manager,crud,
 access_attendance_record_user,attendance.record.user,attendance.record,group_attendance_user,cru,"[('employee_id.user_id', '=', user.id)]"
-access_attendance_record_dept_manager,attendance.record.dept.manager,attendance.record,group_attendance_dept_manager,cru,"[('department_id.manager_id', '=', user.id)]"
+access_attendance_record_dept_manager,attendance.record.dept.manager,attendance.record,group_attendance_dept_manager,cru,"[('department_id.manager_id.user_id', '=', user.id)]"
 access_attendance_record_manager,attendance.record.manager,attendance.record,group_attendance_manager,crud,
 access_attendance_correction_user,attendance.correction.user,attendance.correction,group_attendance_user,crud,"[('employee_id.user_id', '=', user.id)]"
-access_attendance_correction_dept_manager,attendance.correction.dept.manager,attendance.correction,group_attendance_dept_manager,cru,"[('department_id.manager_id', '=', user.id)]"
+access_attendance_correction_dept_manager,attendance.correction.dept.manager,attendance.correction,group_attendance_dept_manager,cru,"[('department_id.manager_id.user_id', '=', user.id)]"
 access_attendance_correction_manager,attendance.correction.manager,attendance.correction,group_attendance_manager,crud,
 access_attendance_report_wizard_user,attendance.report.wizard.user,attendance.report.wizard,group_attendance_user,crud,
+access_attendance_device_manager,attendance.device.manager,attendance.device,group_attendance_manager,r,
+access_attendance_device_admin,attendance.device.admin,attendance.device,group_attendance_admin,crud,
+access_attendance_biometric_log_user,attendance.biometric.log.user,attendance.biometric.log,group_attendance_user,r,"[('employee_id.user_id', '=', user.id)]"
+access_attendance_biometric_log_dept_manager,attendance.biometric.log.dept.manager,attendance.biometric.log,group_attendance_dept_manager,r,"[('employee_id.department_id.manager_id.user_id', '=', user.id)]"
+access_attendance_biometric_log_manager,attendance.biometric.log.manager,attendance.biometric.log,group_attendance_manager,ru,
+access_attendance_biometric_log_admin,attendance.biometric.log.admin,attendance.biometric.log,group_attendance_admin,crud,
+access_attendance_fingerprint_simulator_admin,attendance.fingerprint.simulator.admin,attendance.fingerprint.simulator,group_attendance_admin,crud,
+access_attendance_recap_wizard_dept_manager,attendance.recap.wizard.dept.manager,attendance.recap.wizard,group_attendance_dept_manager,crud,

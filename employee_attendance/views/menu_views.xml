@@ -10,6 +10,12 @@
         action="action_attendance_dashboard"
         sequence="5" />
 
+    <menuitem id="menu_attendance_my_calendar"
+        name="My Calendar"
+        parent="menu_attendance_root"
+        action="action_attendance_my_calendar"
+        sequence="6" />
+
     <menuitem id="menu_attendance_kiosk"
         name="Kiosk Mode"
         parent="menu_attendance_root"
@@ -32,7 +38,7 @@
     <menuitem id="menu_attendance_employees"
         name="Employees"
         parent="menu_attendance_root"
-        action="action_attendance_employee"
+        action="hr.open_view_employee_list_my"
         groups="employee_attendance.group_attendance_dept_manager"
         sequence="20" />
 
@@ -42,11 +48,43 @@
         groups="employee_attendance.group_attendance_dept_manager"
         sequence="30" />
 
+    <menuitem id="menu_attendance_recap_report"
+        name="Monthly Employee Recap"
+        parent="menu_attendance_reporting"
+        action="action_attendance_recap_wizard"
+        sequence="5" />
+
     <menuitem id="menu_attendance_summary_report"
-        name="Attendance Summary"
+        name="Attendance Detail Report"
         parent="menu_attendance_reporting"
         action="action_attendance_report_wizard"
         sequence="10" />
+
+    <menuitem id="menu_attendance_fingerprint"
+        name="Fingerprint"
+        parent="menu_attendance_root"
+        groups="employee_attendance.group_attendance_dept_manager"
+        sequence="35" />
+
+    <menuitem id="menu_attendance_biometric_logs"
+        name="Scan Logs"
+        parent="menu_attendance_fingerprint"
+        action="action_attendance_biometric_log"
+        sequence="10" />
+
+    <menuitem id="menu_attendance_fingerprint_sim"
+        name="Simulate Scan"
+        parent="menu_attendance_fingerprint"
+        action="action_attendance_fingerprint_simulator"
+        groups="employee_attendance.group_attendance_admin"
+        sequence="20" />
+
+    <menuitem id="menu_attendance_devices"
+        name="Devices"
+        parent="menu_attendance_fingerprint"
+        action="action_attendance_device_window"
+        groups="employee_attendance.group_attendance_manager"
+        sequence="30" />
 
     <menuitem id="menu_attendance_config"
         name="Configuration"
@@ -57,7 +95,7 @@
     <menuitem id="menu_attendance_departments"
         name="Departments"
         parent="menu_attendance_config"
-        action="action_attendance_department"
+        action="hr.hr_department_kanban_action"
         sequence="10" />
 
     <menuitem id="menu_attendance_shifts"

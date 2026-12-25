@@ -11,7 +11,7 @@ class AttendanceCorrection(models.Model):
     _order = 'create_date desc, id desc'
 
     def _default_employee_id(self):
-        return self.env['attendance.employee'].search([('user_id', '=', self.env.uid)], limit=1)
+        return self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
 
     name = fields.Char(
         string='Reference',
@@ -20,14 +20,14 @@ class AttendanceCorrection(models.Model):
         default='New',
     )
     employee_id = fields.Many2one(
-        'attendance.employee',
+        'hr.employee',
         string='Employee',
         required=True,
         tracking=True,
         default=_default_employee_id,
     )
     department_id = fields.Many2one(
-        'attendance.department',
+        'hr.department',
         string='Department',
         related='employee_id.department_id',
         store=True,

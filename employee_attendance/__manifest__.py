@@ -16,12 +16,12 @@ Employee Attendance Management System featuring:
     'website': "https://www.yourcompany.com",
 
     'category': 'Human Resources',
-    'version': '0.2',
+    'version': '0.4',
     'application': True,
     'installable': True,
     'auto_install': False,
 
-    'depends': ['base', 'mail'],
+    'depends': ['hr', 'mail'],
 
     'data': [
         'security/attendance_security.xml',
@@ -29,13 +29,18 @@ Employee Attendance Management System featuring:
         'data/ir_sequence_data.xml',
         'data/shift_data.xml',
         'views/shift_views.xml',
-        'views/department_views.xml',
         'views/employee_views.xml',
         'views/attendance_record_views.xml',
         'views/correction_views.xml',
+        'views/device_views.xml',
+        'views/biometric_log_views.xml',
         'wizard/attendance_report_wizard_views.xml',
+        'wizard/attendance_recap_wizard_views.xml',
+        'wizard/fingerprint_simulator_views.xml',
         'report/attendance_report.xml',
         'report/attendance_report_templates.xml',
+        'report/attendance_recap_report.xml',
+        'report/attendance_recap_templates.xml',
         'views/menu_views.xml',
     ],
 

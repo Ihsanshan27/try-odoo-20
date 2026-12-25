@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_attendance_recap_template">
+        <t t-set="company" t-value="env.company"/>
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <div class="page" style="font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #1f2937;">
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; border-bottom: 2px solid #4f46e5;">
+                        <tr>
+                            <td style="padding-bottom: 8px;">
+                                <h2 style="margin: 0; color: #4f46e5; font-size: 19px;">Monthly Employee Attendance Recap</h2>
+                                <div style="color: #6b7280; margin-top: 3px;">
+                                    <span t-out="company.name"/>
+                                </div>
+                            </td>
+                            <td style="text-align: right; padding-bottom: 8px; vertical-align: bottom;">
+                                <div><strong>Period:</strong> <span t-out="date_from"/> to <span t-out="date_to"/> (WIB)</div>
+                                <div><strong>Department:</strong> <span t-out="department"/></div>
+                                <div>
+                                    <strong>Scope:</strong>
+                                    <span t-if="only_approved">Approved Records Only</span>
+                                    <span t-else="">All Checked-In / Completed Records</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 0 -6px 14px -6px;">
+                        <tr>
+                            <td style="width: 25%; background: #eef2ff; padding: 8px; border-radius: 6px; text-align: center;">
+                                <div style="font-size: 9px; color: #4f46e5; text-transform: uppercase;">Total Present Days</div>
+                                <div style="font-size: 16px; font-weight: bold;"><span t-out="grand_present_days"/></div>
+                            </td>
+                            <td style="width: 25%; background: #ecfdf5; padding: 8px; border-radius: 6px; text-align: center;">
+                                <div style="font-size: 9px; color: #059669; text-transform: uppercase;">Total Worked Hours</div>
+                                <div style="font-size: 16px; font-weight: bold;"><span t-out="grand_worked_hours"/>h</div>
+                            </td>
+                            <td style="width: 25%; background: #eff6ff; padding: 8px; border-radius: 6px; text-align: center;">
+                                <div style="font-size: 9px; color: #0284c7; text-transform: uppercase;">Total Overtime</div>
+                                <div style="font-size: 16px; font-weight: bold;"><span t-out="grand_overtime_hours"/>h</div>
+                            </td>
+                            <td style="width: 25%; background: #fef2f2; padding: 8px; border-radius: 6px; text-align: center;">
+                                <div style="font-size: 9px; color: #dc2626; text-transform: uppercase;">Late / Missing Out</div>
+                                <div style="font-size: 16px; font-weight: bold;">
+                                    <span t-out="grand_late_count"/> / <span t-out="grand_missing_out"/>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="table table-sm table-bordered" style="width: 100%; border-collapse: collapse; font-size: 10px;">
+                        <thead>
+                            <tr style="background-color: #4f46e5; color: #ffffff;">
+                                <th style="padding: 5px;">Code</th>
+                                <th style="padding: 5px;">FP ID</th>
+                                <th style="padding: 5px;">Employee</th>
+                                <th style="padding: 5px;">Department</th>
+                                <th style="padding: 5px; text-align: right;">Days</th>
+                                <th style="padding: 5px; text-align: right;">Worked (h)</th>
+                                <th style="padding: 5px; text-align: right;">OT (h)</th>
+                                <th style="padding: 5px; text-align: right;">Late (x)</th>
+                                <th style="padding: 5px; text-align: right;">Late (min)</th>
+                                <th style="padding: 5px; text-align: right;">No Out</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="not rows">
+                                <tr>
+                                    <td colspan="10" style="text-align: center; padding: 14px; color: #6b7280;">
+                                        No employees match the selected filters.
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-foreach="rows" t-as="row">
+                                <tr>
+                                    <td style="padding: 4px;"><span t-out="row['employee_code']"/></td>
+                                    <td style="padding: 4px;"><span t-out="row['biometric_id']"/></td>
+                                    <td style="padding: 4px; font-weight: bold;"><span t-out="row['employee_name']"/></td>
+                                    <td style="padding: 4px;"><span t-out="row['department']"/></td>
+                                    <td style="padding: 4px; text-align: right;"><span t-out="row['present_days']"/></td>
+                                    <td style="padding: 4px; text-align: right;"><span t-out="row['worked_hours']"/></td>
+                                    <td style="padding: 4px; text-align: right;"><span t-out="row['overtime_hours']"/></td>
+                                    <td style="padding: 4px; text-align: right;"><span t-out="row['late_count']"/></td>
+                                    <td style="padding: 4px; text-align: right;"><span t-out="row['late_minutes']"/></td>
+                                    <td style="padding: 4px; text-align: right;">
+                                        <span t-if="row['missing_out']" style="color: #dc2626; font-weight: bold;" t-out="row['missing_out']"/>
+                                        <span t-else="">0</span>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #f3f4f6; font-weight: bold;">
+                                <th colspan="4" style="padding: 5px; text-align: right;">Totals</th>
+                                <th style="padding: 5px; text-align: right;"><span t-out="grand_present_days"/></th>
+                                <th style="padding: 5px; text-align: right;"><span t-out="grand_worked_hours"/>h</th>
+                                <th style="padding: 5px; text-align: right;"><span t-out="grand_overtime_hours"/>h</th>
+                                <th style="padding: 5px; text-align: right;"><span t-out="grand_late_count"/></th>
+                                <th/>
+                                <th style="padding: 5px; text-align: right;"><span t-out="grand_missing_out"/></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

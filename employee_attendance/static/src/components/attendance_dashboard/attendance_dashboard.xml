@@ -23,7 +23,7 @@
                     </p>
                     <div class="d-flex justify-content-center gap-2 flex-wrap">
                         <button t-if="this.state.data.is_hr" class="btn btn-primary px-4 rounded-pill"
-                                t-on-click="() => this.openAction('employee_attendance.action_attendance_employee')">
+                                t-on-click="() => this.openAction('hr.open_view_employee_list_my')">
                             <i class="fa fa-users me-2"/>Manage Employees
                         </button>
                         <button class="btn btn-outline-secondary px-4 rounded-pill"
@@ -230,6 +230,10 @@
                                 <div class="card-header bg-white border-0 pt-3 pb-2 px-4 d-flex justify-content-between align-items-center">
                                     <h5 class="fw-bold mb-0">Recent Attendance</h5>
                                     <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-light rounded-pill px-3"
+                                                t-on-click="() => this.openAction('employee_attendance.action_attendance_my_calendar')">
+                                            <i class="fa fa-calendar me-1"/>Calendar
+                                        </button>
                                         <button class="btn btn-sm btn-light rounded-pill px-3"
                                                 t-on-click="() => this.openAction('employee_attendance.action_attendance_correction')">
                                             <i class="fa fa-edit me-1"/>Request Correction

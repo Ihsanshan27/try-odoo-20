@@ -18,7 +18,7 @@ class AttendanceReportWizard(models.TransientModel):
         default=fields.Date.today,
     )
     department_id = fields.Many2one(
-        'attendance.department',
+        'hr.department',
         string='Department',
         help='Leave empty to include all departments.',
     )

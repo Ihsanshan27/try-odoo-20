@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="attendance_fingerprint_simulator_view_form" model="ir.ui.view">
+        <field name="name">attendance.fingerprint.simulator.form</field>
+        <field name="model">attendance.fingerprint.simulator</field>
+        <field name="arch" type="xml">
+            <form string="Simulate Fingerprint Scan">
+                <div class="alert alert-info" role="alert">
+                    Use this tool to test check-in, check-out, double-tap protection, and unmatched IDs before installing a physical fingerprint machine.
+                </div>
+                <group>
+                    <group string="Device &amp; User">
+                        <field name="device_id"/>
+                        <field name="employee_id"/>
+                        <field name="biometric_id" placeholder="e.g. 101 or UNKNOWN-999"/>
+                    </group>
+                    <group string="Scan Info">
+                        <field name="punch_time"/>
+                        <field name="punch_type"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_send_tap" string="Send Tap" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_attendance_fingerprint_simulator" model="ir.actions.act_window">
+        <field name="name">Simulate Fingerprint</field>
+        <field name="res_model">attendance.fingerprint.simulator</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

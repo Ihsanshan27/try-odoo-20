@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="attendance_biometric_log_view_list" model="ir.ui.view">
+        <field name="name">attendance.biometric.log.list</field>
+        <field name="model">attendance.biometric.log</field>
+        <field name="arch" type="xml">
+            <list string="Fingerprint Scan Logs" create="0">
+                <field name="punch_time"/>
+                <field name="device_id"/>
+                <field name="biometric_id"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="detected_action" widget="badge"
+                       decoration-success="detected_action == 'in'"
+                       decoration-info="detected_action == 'out'"
+                       decoration-muted="detected_action == 'none'"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'processed'"
+                       decoration-muted="status == 'duplicate'"
+                       decoration-warning="status == 'unmatched'"
+                       decoration-danger="status == 'error'"/>
+                <field name="record_id" optional="show"/>
+                <field name="error_message" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="attendance_biometric_log_view_form" model="ir.ui.view">
+        <field name="name">attendance.biometric.log.form</field>
+        <field name="model">attendance.biometric.log</field>
+        <field name="arch" type="xml">
+            <form string="Fingerprint Scan Log" create="0">
+                <header>
+                    <button name="action_reprocess"
+                            string="Reprocess Scan"
+                            type="object"
+                            class="btn-primary"
+                            invisible="status == 'processed'"
+                            groups="employee_attendance.group_attendance_manager"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="pending,processed,duplicate,unmatched,error"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Scan Source">
+                            <field name="device_id" readonly="1"/>
+                            <field name="biometric_id" readonly="1"/>
+                            <field name="punch_time" readonly="1"/>
+                            <field name="punch_type" readonly="1"/>
+                        </group>
+                        <group string="Processing Result">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="detected_action"/>
+                            <field name="record_id"/>
+                            <field name="error_message"/>
+                        </group>
+                    </group>
+                    <group string="Technical Payload (IT Admin Only)"
+                           groups="employee_attendance.group_attendance_admin">
+                        <field name="raw_payload" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="attendance_biometric_log_view_search" model="ir.ui.view">
+        <field name="name">attendance.biometric.log.search</field>
+        <field name="model">attendance.biometric.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="biometric_id"/>
+                <field name="employee_id"/>
+                <field name="device_id"/>
+                <filter name="filter_processed" string="Processed" domain="[('status', '=', 'processed')]"/>
+                <filter name="filter_duplicate" string="Duplicate" domain="[('status', '=', 'duplicate')]"/>
+                <filter name="filter_unmatched" string="Unmatched ID" domain="[('status', '=', 'unmatched')]"/>
+                <filter name="filter_error" string="Error" domain="[('status', '=', 'error')]"/>
+                <group>
+                    <filter name="group_device" string="Device" context="{'group_by': 'device_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_attendance_biometric_log" model="ir.actions.act_window">
+        <field name="name">Fingerprint Scan Logs</field>
+        <field name="res_model">attendance.biometric.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

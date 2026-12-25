@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="attendance_recap_wizard_view_form" model="ir.ui.view">
+        <field name="name">attendance.recap.wizard.form</field>
+        <field name="model">attendance.recap.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Monthly Employee Recap">
+                <group>
+                    <group string="Period">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group string="Filter">
+                        <field name="department_id"/>
+                        <field name="employee_ids" widget="many2many_tags"/>
+                        <field name="only_approved"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_recap" string="Print Recap PDF" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_attendance_recap_wizard" model="ir.actions.act_window">
+        <field name="name">Monthly Employee Recap</field>
+        <field name="res_model">attendance.recap.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

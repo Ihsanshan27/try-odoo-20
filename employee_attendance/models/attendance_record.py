@@ -12,7 +12,7 @@ class AttendanceRecord(models.Model):
     _order = 'check_in desc, id desc'
 
     def _default_employee_id(self):
-        return self.env['attendance.employee'].search([('user_id', '=', self.env.uid)], limit=1)
+        return self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
 
     def _default_shift_id(self):
         employee = self._default_employee_id()
@@ -27,14 +27,14 @@ class AttendanceRecord(models.Model):
         default='New',
     )
     employee_id = fields.Many2one(
-        'attendance.employee',
+        'hr.employee',
         string='Employee',
         required=True,
         tracking=True,
         default=_default_employee_id,
     )
     department_id = fields.Many2one(
-        'attendance.department',
+        'hr.department',
         string='Department',
         related='employee_id.department_id',
         store=True,
@@ -192,7 +192,7 @@ class AttendanceRecord(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('attendance.record') or 'New'
             if not vals.get('shift_id'):
                 emp_id = vals.get('employee_id')
-                emp = self.env['attendance.employee'].browse(emp_id) if emp_id else False
+                emp = self.env['hr.employee'].browse(emp_id) if emp_id else False
                 if emp and emp.shift_id:
                     vals['shift_id'] = emp.shift_id.id
                 elif default_shift:
@@ -235,7 +235,7 @@ class AttendanceRecord(models.Model):
     @api.model
     def get_dashboard_data(self):
         """Return current user's employee profile, active session, monthly KPIs, and recent logs."""
-        employee = self.env['attendance.employee'].search([('user_id', '=', self.env.uid)], limit=1)
+        employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
         is_hr = self.env.user.has_group('employee_attendance.group_attendance_manager')
         is_dept_mgr = self.env.user.has_group('employee_attendance.group_attendance_dept_manager')
 
@@ -304,7 +304,7 @@ class AttendanceRecord(models.Model):
         team_working = 0
         team_pending_approvals = 0
         if is_hr or is_dept_mgr:
-            team_domain = [] if is_hr else [('department_id.manager_id', '=', self.env.uid)]
+            team_domain = [] if is_hr else [('department_id.manager_id.user_id', '=', self.env.uid)]
             team_working = self.search_count(team_domain + [('state', '=', 'checked_in')])
             team_pending_approvals = (
                 self.search_count(team_domain + [('state', '=', 'checked_out')])
@@ -331,7 +331,7 @@ class AttendanceRecord(models.Model):
             'has_employee': True,
             'employee_id': employee.id,
             'employee_name': employee.name,
-            'employee_code': employee.employee_code or '-',
+            'employee_code': employee.barcode or '-',
             'job_title': employee.job_title or 'Staff',
             'department_name': employee.department_id.name if employee.department_id else 'Unassigned',
             'shift_name': shift.name if shift else 'No Shift',
@@ -355,7 +355,9 @@ class AttendanceRecord(models.Model):
             'recent_records': recent_rows,
         }
 
-    def _create_check_in_record(self, employee, work_mode='wfo', notes='', latitude=0.0, longitude=0.0, location_note=''):
+    def _create_check_in_record(
+        self, employee, work_mode='wfo', notes='', latitude=0.0, longitude=0.0, location_note='', timestamp=None
+    ):
         """Create and check-in an attendance record for the given employee."""
         return self.create({
             'employee_id': employee.id,
@@ -364,11 +366,11 @@ class AttendanceRecord(models.Model):
             'latitude': latitude or 0.0,
             'longitude': longitude or 0.0,
             'location_note': location_note or False,
-            'check_in': fields.Datetime.now(),
+            'check_in': timestamp or fields.Datetime.now(),
             'state': 'checked_in',
         })
 
-    def _close_active_session(self, employee, notes=''):
+    def _close_active_session(self, employee, notes='', timestamp=None):
         """Check out the active session for the given employee."""
         active_record = self.search([
             ('employee_id', '=', employee.id),
@@ -377,7 +379,7 @@ class AttendanceRecord(models.Model):
         if not active_record:
             raise UserError('No active check-in session found.')
         vals = {
-            'check_out': fields.Datetime.now(),
+            'check_out': timestamp or fields.Datetime.now(),
             'state': 'checked_out',
         }
         if notes:
@@ -389,7 +391,7 @@ class AttendanceRecord(models.Model):
     @api.model
     def dashboard_check_in(self, work_mode='wfo', notes='', latitude=0.0, longitude=0.0, location_note=''):
         """Create and check-in an attendance record for the currently logged-in employee."""
-        employee = self.env['attendance.employee'].search([('user_id', '=', self.env.uid)], limit=1)
+        employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
         if not employee:
             raise UserError('Your user account is not linked to an Employee profile. Please contact HR.')
         record = self._create_check_in_record(
@@ -405,7 +407,7 @@ class AttendanceRecord(models.Model):
     @api.model
     def dashboard_check_out(self, notes=''):
         """Check out the active session for the currently logged-in employee."""
-        employee = self.env['attendance.employee'].search([('user_id', '=', self.env.uid)], limit=1)
+        employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
         if not employee:
             raise UserError('Your user account is not linked to an Employee profile. Please contact HR.')
         active_record = self._close_active_session(employee, notes=notes)
@@ -420,7 +422,7 @@ class AttendanceRecord(models.Model):
     def get_kiosk_employees(self):
         """Return lightweight employee cards for the lobby Kiosk (never exposes raw PINs)."""
         self._check_kiosk_access()
-        employees = self.env['attendance.employee'].sudo().search([('active', '=', True)], order='name asc')
+        employees = self.env['hr.employee'].sudo().search([('active', '=', True)], order='name asc')
         open_records = self.sudo().search([
             ('employee_id', 'in', employees.ids),
             ('state', '=', 'checked_in'),
@@ -439,7 +441,7 @@ class AttendanceRecord(models.Model):
             result.append({
                 'id': emp.id,
                 'name': emp.name,
-                'employee_code': emp.employee_code or '-',
+                'employee_code': emp.barcode or '-',
                 'department_name': emp.department_id.name if emp.department_id else 'Unassigned',
                 'job_title': emp.job_title or 'Staff',
                 'current_state': 'checked_in' if active_rec else 'checked_out',
@@ -455,7 +457,7 @@ class AttendanceRecord(models.Model):
     def kiosk_toggle_attendance(self, employee_id, pin=''):
         """Verify mandatory Kiosk PIN and toggle Check-In / Check-Out for the selected employee."""
         self._check_kiosk_access()
-        employee = self.env['attendance.employee'].sudo().browse(int(employee_id)).exists()
+        employee = self.env['hr.employee'].sudo().browse(int(employee_id)).exists()
         if not employee or not employee.active:
             raise UserError('Employee not found or inactive.')
 
